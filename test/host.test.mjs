@@ -105,6 +105,7 @@ test('apply registers ten tools, the skill provider, /finance and the panel rout
   assert.ok(state.body.guide.fields.company.label.en, 'the form fields');
   assert.ok(state.body.guide.groups.cn.zh, 'the groups');
   assert.ok(state.body.guide.featured.includes('stock-tear-sheet'), 'where to start');
+  assert.match(state.body.settings.workdirShown, /^~\/Documents\/DSH Finance$/, 'the folder as people write it');
 
   const saved = await call(routes, `${host.ROUTE}/watchlist`, { method: 'POST', body: { symbols: ['600519', '700', 'bad name!'] } });
   assert.deepEqual(saved.body.watchlist, ['600519.SH', '00700.HK']);

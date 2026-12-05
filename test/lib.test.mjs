@@ -11,7 +11,7 @@ import { isAbsolute } from 'node:path';
 
 import { COMMANDS, ENTRIES, FEATURED, FIELDS, GROUP_INFO, guideOf } from '../lib/guide.mjs';
 import { ADAPTATION, DESCRIPTION_MAX, GROUPS, catalog, contentOf, describe, parseFrontmatter, shorten, skillProvider } from '../lib/skills.mjs';
-import { aShareMarket, currencyOf, normalize, normalizeMany } from '../lib/symbols.mjs';
+import { aShareMarket, cleanName, currencyOf, normalize, normalizeMany } from '../lib/symbols.mjs';
 
 test('symbols in every common spelling normalize to CODE.MARKET', () => {
   const cases = {
@@ -162,6 +162,14 @@ test('the skill provider lists, filters by group and loads bodies', async () => 
   assert.match(skill.content, /DeepSeek Harness adaptation/);
   assert.equal(skill.resourceBase.kind, 'directory');
   await assert.rejects(provider.get({ name: 'nope', locator: '/nope' }), /no skill named/);
+});
+
+test('names lose the padding between Chinese characters, and nothing else', () => {
+  assert.equal(cleanName('五 粮 液'), '五粮液');
+  assert.equal(cleanName(' 贵州茅台 '), '贵州茅台');
+  assert.equal(cleanName('Kweichow Moutai Co., Ltd.'), 'Kweichow Moutai Co., Ltd.');
+  assert.equal(cleanName('腾讯 Holdings'), '腾讯 Holdings');
+  assert.equal(cleanName(undefined), undefined);
 });
 
 test('the panel\'s company search leaves out Hong Kong warrants and CBBCs', () => {

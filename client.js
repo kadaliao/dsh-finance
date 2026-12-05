@@ -594,6 +594,18 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
         toolDesc_finance_macro: 'China CPI, PPI, PMI, M2, GDP, LPR…',
         toolDesc_finance_account: 'Your Longbridge account, read-only',
         toolDesc_finance_watchlist: 'The watchlist in this panel',
+        period_day: 'daily',
+        period_week: 'weekly',
+        period_month: 'monthly',
+        period_1m: '1-minute',
+        period_5m: '5-minute',
+        period_15m: '15-minute',
+        period_30m: '30-minute',
+        period_60m: '60-minute',
+        statement_income: 'income statement',
+        statement_balance: 'balance sheet',
+        statement_cashflow: 'cash flow statement',
+        statement_indicators: 'key indicators',
         working: 'working…',
         promptLead: 'Follow this skill for the task below; ask me for anything missing.',
       },
@@ -839,6 +851,18 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
         toolDesc_finance_macro: 'CPI、PPI、PMI、M2、GDP、LPR……',
         toolDesc_finance_account: '你的长桥账户，只读',
         toolDesc_finance_watchlist: '本面板的自选股',
+        period_day: '日线',
+        period_week: '周线',
+        period_month: '月线',
+        period_1m: '1 分钟',
+        period_5m: '5 分钟',
+        period_15m: '15 分钟',
+        period_30m: '30 分钟',
+        period_60m: '60 分钟',
+        statement_income: '利润表',
+        statement_balance: '资产负债表',
+        statement_cashflow: '现金流量表',
+        statement_indicators: '主要指标',
         working: '进行中…',
         promptLead: '请按这个技能的流程完成下面的任务，缺什么信息先问我。',
       },
@@ -1803,7 +1827,7 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
       const exampleArg = filledSubject || (lang === 'en' ? 'Tencent' : '腾讯');
       const ask = g.ask ? L(g.ask, lang) : '';
       const originalLabel = entry.upstream && lang !== 'en' ? t('originalEn') : !entry.upstream && lang === 'en' ? t('originalZh') : t('original');
-      const dir = state?.settings?.workdirResolved ?? '';
+      const dir = state?.settings?.workdirShown ?? state?.settings?.workdirResolved ?? '';
       const steps = Array.isArray(g.steps) ? g.steps : [];
       return h(
         'div',
@@ -1919,7 +1943,7 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
       const commands = visible.filter((e) => e.kind === 'command');
       const featured = (state?.guide?.featured ?? []).map((n) => workflows.find((e) => e.name === n)).filter(Boolean);
       const recent = (memory.get('recent', []) ?? []).map((n) => all.find((e) => e.name === n)).filter(Boolean).slice(0, 6);
-      const dir = state?.settings?.workdirResolved ?? '';
+      const dir = state?.settings?.workdirShown ?? state?.settings?.workdirResolved ?? '';
       const hideHow = () => {
         memory.set('how-hidden', true);
         setShowHow(false);
@@ -2075,7 +2099,7 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
           ),
         ),
         section('chart', t('dataSection'), null, row(t('secContact'), emailOk ? t('secHint') : null, null, h('div', { style: { marginTop: 6, display: 'flex', flexDirection: 'column', gap: 4, maxWidth: 460 } }, h(Input, { value: draft.secContact, onChange: (v) => set('secContact', v), placeholder: 'name@example.com' }), emailOk ? null : h('span', { className: 'dfp-faint', style: { color: C.error } }, t('secInvalid'))))),
-        section('folder', t('workSection'), null, row(t('workdir'), t('workdirHint'), null, h('div', { style: { marginTop: 6 } }, h(Input, { value: draft.workdir, onChange: (v) => set('workdir', v), placeholder: s.workdirResolved ?? '' })))),
+        section('folder', t('workSection'), null, row(t('workdir'), t('workdirHint'), null, h('div', { style: { marginTop: 6 } }, h(Input, { value: draft.workdir, onChange: (v) => set('workdir', v), placeholder: s.workdirShown ?? s.workdirResolved ?? '' })))),
         section(
           'gear',
           t('lookSection'),
@@ -2106,7 +2130,7 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
 
     function HelpDrawer({ t, lang, state, onClose, ask, goWorkflows, showWelcome }) {
       useEscape(onClose);
-      const dir = state?.settings?.workdirResolved ?? '';
+      const dir = state?.settings?.workdirShown ?? state?.settings?.workdirResolved ?? '';
       const count = (state?.skills ?? []).filter((e) => e.kind !== 'command').length;
       return h(
         'div',
@@ -2268,7 +2292,8 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
           { className: 'dfp-tabs', role: 'tablist' },
           tabs.map(([id, key, icon, extra]) => h('button', { key: id, type: 'button', role: 'tab', 'aria-selected': tab === id, className: `dfp-tab${tab === id ? ' on' : ''}`, onClick: () => setTab(id) }, h(Icon, { name: icon, size: 14 }), t(key), extra ?? null)),
         ),
-        h('div', { className: 'dfp-body' }, body),
+        // Keyed by tab, so each tab opens at its top rather than where the last one was scrolled.
+        h('div', { key: tab, className: 'dfp-body' }, body),
         h('div', { className: 'dfp-foot' }, t('disclaimer')),
         drawer && state ? h(WorkflowDrawer, { key: `${drawer.kind}:${drawer.name}`, t, lang, entry: drawer, state, subject, watchChips, onClose: () => setDrawer(null), onStart: startEntry, notify, allEntries: state.skills ?? [], onOpen: openWorkflow }) : null,
         help && state ? h(HelpDrawer, { t, lang, state, onClose: () => setHelp(false), ask, goWorkflows, showWelcome: () => (memory.set('welcome-dismissed', false), setWelcomeKey((k) => k + 1), setHelp(false), setTab('markets')) }) : null,
@@ -2362,6 +2387,13 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
 
     function FinanceResultRow(props) {
       const t = typeof props.t === 'function' ? props.t : fallbackT;
+      /** A word from the dictionary when there is one, else the value as the tool gave it. */
+      const word = (prefix, value) => {
+        if (!value) return '';
+        const key = `${prefix}_${value}`;
+        const said = t(key);
+        return said && said !== key ? said : String(value);
+      };
       const lang = langOf();
       ensureStyles();
       const c = props.node?.data?.card ?? props.data?.card;
@@ -2392,7 +2424,7 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
         const lastV = [...c.points].reverse().find((p) => isNum(p[1]))?.[1];
         const change = isNum(firstV) && isNum(lastV) && firstV !== 0 ? ((lastV - firstV) / Math.abs(firstV)) * 100 : null;
         return wrap(
-          h('div', { className: 'dfr-h' }, `${c.name ?? ''} ${c.symbol} · ${c.kind === 'valuation' ? c.label : (c.period ?? '')} · `, h('span', { style: { color: tone(change), fontFamily: MONO } }, pct(change))),
+          h('div', { className: 'dfr-h' }, `${c.name ?? ''} ${c.symbol} · ${c.kind === 'valuation' ? c.label : word('period', c.period)} · `, h('span', { style: { color: tone(change), fontFamily: MONO } }, pct(change))),
           h('div', { className: 'dfr-box', style: { padding: '8px 10px 6px' } }, h(LineChart, { points: c.points, height: 120 })),
         );
       }
@@ -2435,7 +2467,7 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
         const cols = `minmax(0,1.6fr) ${periods.map(() => '1fr').join(' ')}`;
         const value = (v, unit) => (!isNum(v) ? '—' : unit === '%' ? `${fmt(v)}%` : Math.abs(Number(v)) >= 1e4 ? big(v, lang) : fmt(v));
         return wrap(
-          h('div', { className: 'dfr-h' }, `${c.name ?? ''} ${c.symbol ?? ''} · ${c.statement ?? ''}`),
+          h('div', { className: 'dfr-h' }, `${c.name ?? ''} ${c.symbol ?? ''} · ${word('statement', c.statement)}`),
           h(
             'div',
             { className: 'dfr-box' },

@@ -18,7 +18,7 @@
 import { randomUUID } from 'node:crypto';
 import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createData } from './lib/data.mjs';
@@ -118,6 +118,12 @@ export function mergeSettings(base, saved) {
   if (typeof s.workdir === 'string') out.workdir = s.workdir.trim();
   if (s.upColor === 'red' || s.upColor === 'green') out.upColor = s.upColor;
   return out;
+}
+
+/** A path as people write it: the home folder as ~. */
+export function tildePath(path) {
+  const home = homedir();
+  return path === home ? '~' : path.startsWith(`${home}/`) ? `~/${path.slice(home.length + 1)}` : path;
 }
 
 /** Where deliverables of panel-started conversations go. */
@@ -567,7 +573,7 @@ export function apply(ctx, config) {
     const folder = workdirOf(settings);
     mkdirSync(folder, { recursive: true });
     const reg = service(ctx, 'workspaceRegistry');
-    const ws = reg?.create ? await reg.create(folder, 'DSH Finance').catch(() => undefined) : undefined;
+    const ws = reg?.create ? await reg.create(folder, basename(folder) || 'DSH Finance').catch(() => undefined) : undefined;
     const id = `session-${randomUUID()}`;
     await controller.create({ sessionId: id, ...(ws?.id ? { workspaceId: ws.id } : { cwd: folder }) });
     const found = await controller.resolveAgent(id);
@@ -598,7 +604,7 @@ export function apply(ctx, config) {
     const stateView = async () => ({
       ok: true,
       version: VERSION,
-      settings: { ...settings, workdirResolved: workdirOf(settings) },
+      settings: { ...settings, workdirResolved: workdirOf(settings), workdirShown: tildePath(workdirOf(settings)) },
       longbridge: { ...(await longbridge.status().catch(() => ({ connected: false }))), login: longbridge.loginState() },
       watchlist: watchlist.get(),
       groups: GROUPS,

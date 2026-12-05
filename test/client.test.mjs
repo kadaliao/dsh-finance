@@ -160,7 +160,7 @@ test('every word the client uses is in both dictionaries', () => {
   const { en, zh } = dictionaries.finance;
   assert.deepEqual(Object.keys(en).sort(), Object.keys(zh).sort(), 'the two languages have the same keys');
   const used = new Set([...source.matchAll(/\bt\('([A-Za-z0-9_]+)'/g)].map((m) => m[1]));
-  for (const family of ['out_xlsx', 'out_pptx', 'out_docx', 'out_report', 'data_public', 'data_yours', 'data_account', 'dataWhy_public', 'dataWhy_yours', 'dataWhy_account', 'kind_agent', 'kind_command', 'mode_oauth', 'mode_apikey', 'mkA', 'mkHK', 'mkUS', 'colChange', 'colPrice', 'colMcap', 'colPe', 'range1m', 'range3y']) used.add(family);
+  for (const family of ['out_xlsx', 'out_pptx', 'out_docx', 'out_report', 'data_public', 'data_yours', 'data_account', 'dataWhy_public', 'dataWhy_yours', 'dataWhy_account', 'kind_agent', 'kind_command', 'mode_oauth', 'mode_apikey', 'mkA', 'mkHK', 'mkUS', 'colChange', 'colPrice', 'colMcap', 'colPe', 'range1m', 'range3y', 'period_day', 'period_week', 'period_month', 'period_1m', 'period_60m', 'statement_income', 'statement_balance', 'statement_cashflow', 'statement_indicators']) used.add(family);
   for (const tool of ['finance_search', 'finance_quote', 'finance_history', 'finance_financials', 'finance_company', 'finance_filings', 'finance_document', 'finance_market', 'finance_macro', 'finance_account', 'finance_watchlist']) used.add(`toolDesc_${tool}`);
   for (const key of used) {
     assert.ok(key in en, `en: ${key}`);
