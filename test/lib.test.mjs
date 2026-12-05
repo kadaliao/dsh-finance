@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createData } from '../lib/data.mjs';
+import { createData, isHkStructured } from '../lib/data.mjs';
 import { clearCache, parseJsonLoose } from '../lib/http.mjs';
 import { fromQuoteId, unitOf } from '../lib/providers/eastmoney.mjs';
 import { parseFields, toTencent } from '../lib/providers/tencent.mjs';
 import * as render from '../lib/render.mjs';
-import { ADAPTATION, GROUPS, catalog, contentOf, parseFrontmatter, shorten, skillProvider } from '../lib/skills.mjs';
+import { existsSync } from 'node:fs';
+import { isAbsolute } from 'node:path';
+
+import { COMMANDS, ENTRIES, FEATURED, FIELDS, GROUP_INFO, guideOf } from '../lib/guide.mjs';
+import { ADAPTATION, DESCRIPTION_MAX, GROUPS, catalog, contentOf, describe, parseFrontmatter, shorten, skillProvider } from '../lib/skills.mjs';
 import { aShareMarket, currencyOf, normalize, normalizeMany } from '../lib/symbols.mjs';
 
 test('symbols in every common spelling normalize to CODE.MARKET', () => {
@@ -114,6 +118,9 @@ test('frontmatter: plain, quoted and block scalars', () => {
   assert.equal(parseFrontmatter('no frontmatter').body, 'no frontmatter');
   assert.equal(shorten('One. Two. Three.', 9), 'One. Two.');
   assert.equal(shorten('x'.repeat(20), 10), `${'x'.repeat(9)}…`);
+  // Abbreviations and decimals do not end a sentence.
+  assert.equal(shorten('A pitch (e.g., "a sale") vs. a merger at 3.5x. Then more text here.', 50), 'A pitch (e.g., "a sale") vs. a merger at 3.5x.');
+  assert.equal(shorten('第一句。第二句。', 5), '第一句。');
 });
 
 test('the catalog has every upstream skill, agent and command, and ours', () => {
@@ -145,7 +152,8 @@ test('the skill provider lists, filters by group and loads bodies', async () => 
   assert.equal(complete, true);
   assert.ok(candidates.length >= 10);
   assert.ok(candidates.every((c) => c.provider === 'dsh-finance' && c.source === 'bundled' && c.rank === 600));
-  assert.ok(candidates.every((c) => c.description.length <= 400), 'catalog descriptions are short');
+  assert.ok(candidates.every((c) => c.description.length <= DESCRIPTION_MAX), 'catalog descriptions fit under Harness\'s cap');
+  assert.ok(candidates.every((c) => isAbsolute(c.path) && existsSync(c.path)), 'every skill names its file, so /name in the composer can open it');
   const cmd = candidates.find((c) => c.name === 'dcf');
   assert.deepEqual(cmd.invocation, { modelInvocable: false, userInvocable: true });
   assert.ok(!candidates.some((c) => c.name === 'ic-memo'), 'private-equity is off');
@@ -154,6 +162,67 @@ test('the skill provider lists, filters by group and loads bodies', async () => 
   assert.match(skill.content, /DeepSeek Harness adaptation/);
   assert.equal(skill.resourceBase.kind, 'directory');
   await assert.rejects(provider.get({ name: 'nope', locator: '/nope' }), /no skill named/);
+});
+
+test('the panel\'s company search leaves out Hong Kong warrants and CBBCs', () => {
+  assert.equal(isHkStructured({ symbol: '13187.HK' }), true, 'a warrant');
+  assert.equal(isHkStructured({ symbol: '61234.HK' }), true, 'a CBBC');
+  assert.equal(isHkStructured({ symbol: '03750.HK' }), false);
+  assert.equal(isHkStructured({ symbol: '00700.HK' }), false);
+  assert.equal(isHkStructured({ symbol: '300750.SZ' }), false);
+});
+
+test('every skill, agent and command has a bilingual guide entry the panel can build a form from', () => {
+  const all = catalog();
+  const names = new Set(all.map((e) => e.name));
+  const OUTS = ['xlsx', 'pptx', 'docx', 'report'];
+  for (const e of all) {
+    const g = guideOf(e.name);
+    assert.ok(g, `${e.name}: guide entry`);
+    for (const lang of ['zh', 'en']) {
+      assert.ok(typeof g[lang] === 'string' && g[lang].trim() !== '', `${e.name}: ${lang} name`);
+      assert.ok(typeof g.sum?.[lang] === 'string' && g.sum[lang].length >= 8, `${e.name}: ${lang} summary`);
+    }
+    assert.match(g.zh, /[\u4e00-\u9fff]|^[A-Z]/, `${e.name}: zh name reads as Chinese or an acronym`);
+    assert.match(g.sum.zh, /[\u4e00-\u9fff]/, `${e.name}: zh summary is Chinese`);
+    assert.doesNotMatch(g.sum.en, /[\u4e00-\u9fff]/, `${e.name}: en summary is English`);
+    assert.ok(Array.isArray(g.out) && g.out.length && g.out.every((o) => OUTS.includes(o)), `${e.name}: out`);
+    assert.ok(['public', 'yours', 'account'].includes(g.data), `${e.name}: data`);
+    assert.ok(Array.isArray(g.fields) && g.fields.every((f) => Object.hasOwn(FIELDS, f)), `${e.name}: fields`);
+    for (const extra of g.also ?? []) assert.ok(names.has(extra), `${e.name}: also ${extra}`);
+    if (g.cmd) assert.equal(all.find((x) => x.name === g.cmd)?.kind, 'command', `${e.name}: cmd ${g.cmd}`);
+    if (g.ask) assert.ok(Array.isArray(g.ask) && g.ask.length === 2, `${e.name}: ask is [zh, en]`);
+    for (const step of g.steps ?? []) assert.equal(step.length, 2, `${e.name}: steps are [zh, en]`);
+    if (e.kind === 'command') {
+      assert.ok(names.has(g.of), `${e.name}: runs ${g.of}`);
+      assert.ok(g.arg?.zh && g.arg?.en, `${e.name}: argument in both languages`);
+    }
+  }
+  for (const name of Object.keys(ENTRIES)) assert.ok(names.has(name), `guide entry ${name} matches a skill`);
+  for (const name of Object.keys(COMMANDS)) assert.ok(names.has(name), `guide command ${name} matches a command`);
+  for (const name of FEATURED) assert.ok(Object.hasOwn(ENTRIES, name), `featured ${name}`);
+  for (const group of GROUPS) assert.ok(GROUP_INFO[group]?.zh && GROUP_INFO[group]?.en && GROUP_INFO[group]?.for?.zh && GROUP_INFO[group]?.for?.en, `group ${group}`);
+  for (const [key, f] of Object.entries(FIELDS)) {
+    assert.ok(f.label?.zh && f.label?.en, `field ${key}: label`);
+    if (Array.isArray(f.options)) assert.ok(f.options.every((o) => o.zh && o.en), `field ${key}: options`);
+    else assert.ok(f.ph?.zh && f.ph?.en, `field ${key}: placeholder`);
+  }
+});
+
+test('catalog descriptions carry both languages: names, a summary, then the original', () => {
+  for (const e of catalog()) {
+    const d = describe(e);
+    const g = guideOf(e.name);
+    assert.ok(d.length <= DESCRIPTION_MAX, `${e.name}: ${d.length} characters`);
+    assert.ok(d.startsWith(g.zh), `${e.name}: starts with the Chinese name`);
+    assert.ok(d.includes(g.en), `${e.name}: has the English name`);
+    assert.match(d, /[\u4e00-\u9fff]/, `${e.name}: some Chinese`);
+    assert.match(d, /[A-Za-z]{4,}/, `${e.name}: some English`);
+  }
+  const dcf = describe(catalog().find((e) => e.name === 'dcf'));
+  assert.match(dcf, /Argument \/ 参数: company name or ticker \/ 公司名称或代码$/);
+  const ours = describe(catalog().find((e) => e.name === 'stock-tear-sheet'));
+  assert.match(ours, /^个股速览 \/ Stock tear sheet: A one-page view/);
 });
 
 test('render: numbers, tables and tool texts', () => {

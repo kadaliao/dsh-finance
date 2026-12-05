@@ -20,7 +20,10 @@ set to DeepSeek Harness, on free public data and your broker account:
   indicators, company profiles, filings (CNINFO, HKEXnews, SEC) and their documents read page by page or searched,
   industry and concept boards, movers, Stock Connect flows, the dragon-tiger list, China macro series, your
   Longbridge account (read-only), and the watchlist.
-- **A Finance panel**: index strip, watchlist with charts, Longbridge cash and positions, one-click workflows, settings.
+- **Bilingual**: every skill, agent and slash command has a Chinese and an English name, a one-line summary, what
+  file it produces and what it needs, in the panel's forms and in the composer's `/` list.
+- **A Finance panel**: index strip, watchlist with charts, Longbridge cash and positions, workflows grouped by role
+  (fill in a field or two and start), settings.
 
 > What the plugin produces is draft work for a professional to review: not investment, legal, tax or accounting
 > advice. It never places, changes or cancels orders.
@@ -40,7 +43,7 @@ Refresh the page once; **Finance** appears in the sidebar.
 Just ask; the model picks tools and skills:
 
 - "Compare Moutai's and Tencent's valuation; where is Moutai's PE in its two-year range?"
-- "Make a tear sheet of Tencent with stock-tear-sheet"
+- "/stock-tear-sheet Tencent" (a `/skill-name` in your message always loads that skill)
 - "Build a DCF of CATL as an Excel model" (loads `comps-analysis` and `dcf-model`; Python/openpyxl writes a model with formulas)
 - "Which sectors led today? How much did southbound buy?"
 - "Review my Longbridge portfolio"
@@ -66,9 +69,35 @@ Python 3 with openpyxl, XlsxWriter, python-pptx, python-docx and pandas, so Anth
 Symbols are `CODE.MARKET`: `600519.SH`, `000001.SZ`, `920799.BJ`, `00700.HK`, `AAPL.US`; indices `000300.SH`,
 `HSI.HK`, `SPX.US`. `600519`, `sh600519`, `700`, `HK.00700` and `沪深300` work too.
 
+Skills are in the Harness's skill catalog and the model loads them as needed. A `/skill-name` in a message loads
+that skill for certain, and clicking it opens the skill's text. Each catalog description reads "Chinese name /
+English name: summary — original summary", so a question in either language finds skills written in English.
 Anthropic's skill text was written for Claude; when served, a short adaptation note goes in front of it that maps
 the data vendors onto these tools, the Excel add-in onto Python-written files, and Claude's tool names onto the
 Harness's. Skill groups you do not need can be switched off in the panel's settings.
+
+## The Finance panel
+
+The first visit shows the three ways in: ask in any conversation, start a workflow, or type `/`. The ? in the
+corner brings that guide back, with the tools, data sources and where files go.
+
+- **Markets**: main A-share, Hong Kong and US indices (click one for its chart); a watchlist (add by code, name or
+  pinyin; filter by market, sort by column, undo a removal). Open a row for 1-month to 3-year prices and key
+  figures, start a tear sheet, filings reading, DCF or comps on it, or ask about it.
+- **Portfolio**: with Longbridge connected, net assets, cash, buying power and positions with P&L, sortable by value or
+  P&L, each with a tear sheet and add-to-watchlist; one click starts a portfolio review. Without Longbridge, the
+  review takes a holdings list you paste.
+- **Workflows**: 62 skills, agents and slash commands under "Start here" and by role (China markets, general
+  modeling, equity research, investment banking, private equity, fund admin, operations), searchable in either
+  language. Each card says what it produces (Excel / Word / PPT / report) and what it needs (public data / your
+  documents / Longbridge or a holdings list). Opening one shows a short form; below it, the exact message the model
+  will get, which you can still edit; ⌘↵ starts it in a new conversation in your delivery folder. It also shows how
+  to use it from any conversation: the `/skill-name`, the matching slash command, a plain sentence.
+- **Settings**: Longbridge, region, SEC contact email, delivery folder, up/down colours (red-up by default), which
+  skill groups the model sees. Changes wait in an "unsaved changes" bar until you save.
+
+In the conversation, quotes, price charts, positions, filing lists and statements show as cards; click a tool line
+to read its full result.
 
 ## Connecting Longbridge
 

@@ -98,6 +98,13 @@ test('apply registers ten tools, the skill provider, /finance and the panel rout
   assert.equal(state.body.longbridge.connected, false);
   assert.ok(state.body.skills.some((s) => s.name === 'dcf-model' && s.group === 'financial-analysis'));
   assert.ok(state.body.watchlist.length > 0, 'a starter watchlist');
+  const dcf = state.body.skills.find((s) => s.name === 'dcf-model');
+  assert.equal(dcf.guide.zh, 'DCF 估值模型', 'each skill carries its bilingual guide');
+  assert.deepEqual(dcf.guide.fields, ['company']);
+  assert.equal(state.body.skills.find((s) => s.name === 'dcf').guide.of, 'dcf-model');
+  assert.ok(state.body.guide.fields.company.label.en, 'the form fields');
+  assert.ok(state.body.guide.groups.cn.zh, 'the groups');
+  assert.ok(state.body.guide.featured.includes('stock-tear-sheet'), 'where to start');
 
   const saved = await call(routes, `${host.ROUTE}/watchlist`, { method: 'POST', body: { symbols: ['600519', '700', 'bad name!'] } });
   assert.deepEqual(saved.body.watchlist, ['600519.SH', '00700.HK']);

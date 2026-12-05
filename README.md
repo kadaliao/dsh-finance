@@ -16,7 +16,9 @@ DeepSeek Harness，换上免费的公开数据源和券商账户：
 - **4 个中国市场技能**：A 股/港股/美股口径速查（代码、交易制度、CAS 与 HKFRS、估值惯例）、个股速览、财报与公告解读、持仓体检。
 - **11 个工具**：搜代码、实时行情和估值、K 线和估值历史分位、三大报表和主要指标、公司概况、公告（巨潮 / 披露易 / SEC），
   能按页读、能搜索的公告原文、行业和概念板块、涨跌榜、南北向资金、龙虎榜、中国宏观数据、长桥账户（只读）、自选股。
-- **「金融」面板**：指数条、自选股行情和走势图、长桥资金和持仓、一键开工的工作流卡片、设置。
+- **中英双语**：每个技能、智能体和斜杠命令都有中英文名称、一句话说明、产出什么文件、需要什么资料；
+  在面板里填表开工，在输入框里打 `/` 也能看到。
+- **「金融」面板**：指数条、自选股行情和走势图、长桥资金和持仓、按角色分组的工作流（填几个字段就开工）、设置。
 
 ```
 你：  宁德时代最新一期定期报告里，应收账款和经营现金流是多少？请读原文并给出页码。
@@ -50,7 +52,7 @@ DeepSeek Harness，换上免费的公开数据源和券商账户：
 直接问就行，模型会自己挑工具和技能：
 
 - 「对比一下贵州茅台和腾讯现在的估值，茅台 PE 在近两年什么分位？」
-- 「用 stock-tear-sheet 给腾讯控股做一页速览」
+- 「/stock-tear-sheet 腾讯控股」（消息里写 `/技能名`，这个技能一定会被加载）
 - 「给宁德时代做 DCF，输出 Excel」（加载 `comps-analysis` + `dcf-model`，用 Python/openpyxl 生成带公式的模型）
 - 「今天哪些行业板块涨得最多？南向资金净买入多少？」
 - 「最近 12 个月的 CPI、PMI 和 LPR」
@@ -81,7 +83,9 @@ DeepSeek Harness，换上免费的公开数据源和券商账户：
 
 ### 技能
 
-技能出现在 Harness 的技能目录里，模型按需加载；你也可以在输入框打 `/技能名`。Anthropic 的原文是为 Claude 写的，
+技能出现在 Harness 的技能目录里，模型按需加载；你也可以在输入框打 `/技能名`，消息里的 `/技能名` 会让这个技能
+一定被加载，点一下还能打开它的原文。目录里每个技能的说明都是「中文名 / 英文名：一句话说明 — 原文摘要」，
+中文提问也能挑中英文写的技能。Anthropic 的原文是为 Claude 写的，
 插件加载时在前面加一段适配说明：FactSet、Capital IQ 这些数据商换成上面的工具，Excel 插件换成用 Python 生成文件，
 Claude 的工具名换成 Harness 的。不想要的分组可以在面板设置里关掉，省一些上下文。
 
@@ -91,19 +95,29 @@ Claude 的工具名换成 Harness 的。不想要的分组可以在面板设置�
 | 智能体工作流 | `pitch-agent`、`meeting-prep-agent`、`market-researcher`、`earnings-reviewer`、`model-builder`、`valuation-reviewer`、`gl-reconciler`、`month-end-closer`、`statement-auditor`、`kyc-screener` |
 | 通用建模 | `comps-analysis`、`dcf-model`、`lbo-model`、`3-statement-model`、`audit-xls`、`clean-data-xls`、`competitive-analysis`、`deck-refresh`、`ib-check-deck`、`ppt-template-creator`、`pptx-author`、`xlsx-author` |
 | 股票研究 | `earnings-analysis`、`earnings-preview`、`initiating-coverage`、`model-update`、`morning-note`、`sector-overview`、`thesis-tracker`、`catalyst-calendar`、`idea-generation` |
-| 投资银行 | `strip-profile`、`pitch-deck`、`datapack-builder`、`cim-builder`、`teaser`、`buyer-list`、`merger-model`、`process-letter`、`deal-tracker` |
+| 投资银行 | `fsi-strip-profile`、`pitch-deck`、`datapack-builder`、`cim-builder`、`teaser`、`buyer-list`、`merger-model`、`process-letter`、`deal-tracker` |
 | 私募股权 | `deal-sourcing`、`deal-screening`、`dd-checklist`、`dd-meeting-prep`、`unit-economics`、`returns-analysis`、`ic-memo`、`portfolio-monitoring`、`value-creation-plan`、`ai-readiness` |
 | 基金运营 | `gl-recon`、`break-trace`、`accrual-schedule`、`roll-forward`、`variance-commentary`、`nav-tieout` |
 | 运营合规 | `kyc-doc-parse`、`kyc-rules` |
 
 ## 「金融」面板
 
-- **行情**：A 股、港股、美股主要指数；自选股（搜代码、名称或拼音添加），点开一行看 1 月到 3 年走势，
-  一键开始「个股速览」「财报解读」「DCF 估值」。
-- **持仓**：连接长桥后显示各币种净资产、现金、购买力和持仓盈亏；「持仓体检」一键开始。
-- **工作流**：全部技能和智能体的卡片，填上研究对象点「开始」，会在交付文件夹里开一个新会话；斜杠命令点一下就复制。
-- **设置**：长桥连接、接入点、SEC 联系邮箱、交付文件夹、涨跌颜色（默认红涨绿跌）、提供给模型的技能分组。
+第一次打开会看到「三种用法」：在对话里直接问、用工作流一键开工、在输入框里打 `/`。右上角的 ? 随时能再打开这份指南，
+里面还有工具清单、数据来源和文件位置。
 
+- **行情**：A 股、港股、美股主要指数（点一下看走势）；自选股（搜代码、名称或拼音添加，可按市场筛选、按列排序，
+  移除后能撤销）。点开一行看 1 月到 3 年走势和主要指标，一键开始「个股速览」「财报解读」「DCF 估值」「可比公司」，
+  或者直接就这只股票提问。
+- **持仓**：连接长桥后显示各币种净资产、现金、购买力和持仓盈亏，持仓可按市值或盈亏排序，每行能做速览、加自选；
+  「持仓体检」一键开始。没有长桥账户也能把持仓表交给「持仓体检」。
+- **工作流**：62 个技能、智能体和斜杠命令，按「从这里开始」和角色分组（中国市场、通用建模、股票研究、投资银行、私募股权、
+  基金运营、运营合规），中英文都能搜。每张卡片写明产出（Excel / Word / PPT / 报告）和数据要求（开箱即用 /
+  需要你的资料 / 长桥或持仓表）。点开是一张表单：填公司等几个字段，下方实时显示将发给模型的内容（可以再改），
+  ⌘↵ 开始，会在交付文件夹里开一个新会话；也列出在任意对话里怎么用它（`/技能名`、对应的斜杠命令、一句话说法）。
+- **设置**：长桥连接、接入点、SEC 联系邮箱、交付文件夹、涨跌颜色（默认红涨绿跌）、提供给模型的技能分组；
+  改动先进入「有未保存的修改」栏，确认后保存。
+
+对话里，行情、走势、持仓、公告列表和财报数据会显示成卡片；工具调用那一行点开能看完整结果。
 面板右上角是版本号和 GitHub 链接；有新版本时侧边栏「金融」旁边出现「更新」。
 
 ## 连接长桥证券

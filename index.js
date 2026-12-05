@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 
 import { createData } from './lib/data.mjs';
 import { FILING_HOSTS, documentText, readFiling } from './lib/document.mjs';
+import { FEATURED, FIELDS, GROUP_INFO, guideOf } from './lib/guide.mjs';
 import { clearCache } from './lib/http.mjs';
 import { MACRO } from './lib/providers/eastmoney.mjs';
 import { KINDS } from './lib/providers/filings.mjs';
@@ -601,11 +602,13 @@ export function apply(ctx, config) {
       longbridge: { ...(await longbridge.status().catch(() => ({ connected: false }))), login: longbridge.loginState() },
       watchlist: watchlist.get(),
       groups: GROUPS,
-      skills: catalog().map((e) => ({ name: e.name, group: e.group, kind: e.kind, description: e.description, hint: e.hint, upstream: e.upstream })),
+      skills: catalog().map((e) => ({ name: e.name, group: e.group, kind: e.kind, description: e.description, hint: e.hint, upstream: e.upstream, guide: guideOf(e.name) })),
+      // What the panel's workflow library and forms are built from (lib/guide.mjs).
+      guide: { fields: FIELDS, groups: GROUP_INFO, featured: FEATURED },
     });
 
     route('exact', '/state', (req, res) => serveJson(res, stateView));
-    route('exact', '/search', (req, res) => serveJson(res, async () => ({ ok: true, ...(await data.search(query(req).get('q') ?? '', 8)) })));
+    route('exact', '/search', (req, res) => serveJson(res, async () => ({ ok: true, ...(await data.search(query(req).get('q') ?? '', 8, { companies: true })) })));
     route('exact', '/quotes', (req, res) =>
       serveJson(res, async () => {
         const list = (query(req).get('symbols') ?? '').split(',').filter(Boolean);
