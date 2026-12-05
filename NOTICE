@@ -1,0 +1,22 @@
+@kadaliao/dsh-finance
+Copyright (c) 2026 Kada Liao. The plugin's own files (index.js, client.js, lib/,
+skills/cn/, locale/, icon.svg, scripts/, test/) are MIT-licensed; see the
+repository's LICENSE.
+
+skills/upstream/ is a copy of parts of "Claude for Financial Services" by
+Anthropic, PBC (https://github.com/anthropics/financial-services, commit in
+skills/upstream/UPSTREAM.json), licensed under the Apache License 2.0: see
+skills/upstream/LICENSE. Copied: the skills of the vertical plugins
+financial-analysis, equity-research, investment-banking, private-equity,
+fund-admin and operations (except skill-creator), their slash commands, and the
+system prompts of the named agents. The files are included unmodified. When the
+plugin serves them to DeepSeek Harness it puts an adaptation note in front of
+each (lib/skills.mjs, ADAPTATION), which maps Claude's tools and data vendors
+onto the Harness and this plugin's tools; that note is a modification under
+section 4(b) of the Apache License.
+
+This plugin is not affiliated with, endorsed by or sponsored by Anthropic,
+DeepSeek, Longbridge, East Money, Tencent, CNINFO, HKEX or the SEC. Market data
+comes from public web endpoints and from the user's own broker account; check
+each source's terms for your use. Nothing the plugin produces is investment,
+legal, tax or accounting advice.

@@ -1,0 +1,26 @@
+- insert:
+    - id: finance
+      name: '@kadaliao/dsh-finance'
+      config:
+        # Offer the finance_* data tools to the model.
+        enabled: true
+        # Serve the bundled financial-services skills to the skill catalog.
+        skills: true
+        # Skill groups to serve; empty serves all of them: cn, agents, financial-analysis,
+        # equity-research, investment-banking, private-equity, fund-admin, operations.
+        # The Finance panel's settings change this too.
+        skillGroups: []
+        # Offer finance_account (the user's Longbridge account, read-only) once connected.
+        account: true
+        # Longbridge OpenAPI access point: cn (openapi.longbridge.cn) or global (.com).
+        # Sign-in and keys are set in the Finance panel, never here.
+        longbridgeRegion: cn
+        # Take Hong Kong and US prices from Longbridge when connected.
+        longbridgeQuotes: true
+        # SEC EDGAR asks every client for a contact e-mail; set it to read US filings.
+        secContact: ''
+        # Where conversations started from the panel save their files; empty means
+        # ~/Documents/DSH Finance.
+        workdir: ''
+        # red: red is up, green is down (the convention in China); green: the reverse.
+        upColor: red

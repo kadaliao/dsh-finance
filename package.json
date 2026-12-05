@@ -1,0 +1,72 @@
+{
+  "name": "@kadaliao/dsh-finance",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "An open-source take on Claude for Financial Services for DeepSeek Harness: Anthropic's financial-services skills and agents (comps, DCF, LBO, three-statement models, earnings, initiations, pitch books, IC memos, fund admin, KYC) adapted to the Harness, with live A-share, Hong Kong and US data (quotes, K-lines, statements, filings from CNINFO, HKEXnews and SEC EDGAR, sector boards, Stock Connect, China macro) and the user's own Longbridge Securities account, read-only. A Finance panel for the watchlist, the account and one-click workflows.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/*.mjs",
+    "lib/providers/*.mjs",
+    "skills/**",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README.en.md",
+    "NOTICE",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-commands"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.1.0-rc.6 <0.3.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kadaliao/dsh-finance.git"
+  },
+  "homepage": "https://github.com/kadaliao/dsh-finance#readme",
+  "bugs": "https://github.com/kadaliao/dsh-finance/issues",
+  "license": "MIT AND Apache-2.0",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "finance",
+    "stocks",
+    "a-shares",
+    "hong-kong",
+    "longbridge",
+    "dcf",
+    "equity-research",
+    "investment-banking",
+    "claude-for-financial-services",
+    "skills",
+    "tool"
+  ]
+}

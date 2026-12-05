@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Finance",
+    "description": "An open-source take on Claude for Financial Services: Anthropic's financial-services skills and agents (comps, DCF, LBO, three-statement models, earnings, initiations, pitch materials, IC memos, fund admin, KYC) on DeepSeek Harness, with A-share, Hong Kong and US quotes, K-lines, statements, filings (CNINFO, HKEXnews, SEC), sector boards, Stock Connect flows, China macro data, and your own Longbridge Securities account, read-only.",
+    "detail": "README.md"
+  }
+}

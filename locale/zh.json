@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "金融",
+    "description": "开源版 Claude for Financial Services：Anthropic 的金融服务技能和智能体（可比公司、DCF、LBO、三表模型、财报点评、首次覆盖、投行材料、投委会备忘录、基金运营、KYC）移植到 DeepSeek Harness，接入 A 股、港股、美股的行情、K 线、财报、公告（巨潮、披露易、SEC）、板块和南北向资金、中国宏观数据，以及你自己的长桥证券账户（只读）。",
+    "detail": "README.md"
+  }
+}
