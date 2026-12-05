@@ -5,7 +5,7 @@ window.__ModuleLoader__.load({
     const h = React.createElement;
     const { useEffect, useRef, useState } = React;
 
-    const VERSION = '0.2.0';
+    const VERSION = '0.2.1';
     const NS = 'finance';
     const PANEL_ID = 'finance';
     const ROUTE = '/__dsh_finance';
@@ -2524,12 +2524,13 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
     // kadaliao/dsh-plugins, and `node scripts/sync-updates.mjs` there writes it into each plugin's client.js:
     // edit it there, not here.
     //
-    // Each plugin checks only itself: once when it loads, and again when its view opens. It asks Harness's plugin
+    // Each plugin checks only itself: once when it loads, again when its view opens, and when the window comes back to
+    // the front after an hour or more, so a page left open for days still hears of a new version. It asks Harness's plugin
     // manager whether a newer version is out (`listVersions`, the same check as its Plugins page). A newer one shows
     // as a bar across the top of the view, which `opens(View)` wraps (the plugin's panel, Prompt EN's vocabulary
     // tab), and as an 「更新」 mark on the plugin's sidebar entry, which `marks(Glyph)` wraps (a dot while the sidebar
     // is folded to its icon rail). Update runs Harness's `updateBundle`: the new version is checked first, and a
-    // failed install puts the old one back. Nothing runs on a timer.
+    // failed install puts the old one back. Nothing runs on a timer: coming back to the window is what asks again.
     //
     // A plugin that updates itself is removed mid-update, and Harness closes its view with it; its new client half
     // then loads in place. What the update is doing lives on `window.__kadaliaoDshSelfUpdate`, where the copy that
@@ -2547,6 +2548,8 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
       const SETTLE_MS = 10 * 60e3;
       // Opening the view again this soon reuses the last answer instead of asking the registry again.
       const REUSE_MS = 60e3;
+      // The window coming back to the front asks again once the last question is this old.
+      const RECHECK_MS = 3600e3;
       const DONE_HIDE_MS = 15e3;
       const ACTIVE = new Set(['checking', 'removing', 'installing', 'restoring']);
       const React = options.React;
@@ -2642,7 +2645,7 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
       // --- what this copy knows, and what outlives it ---------------------------------------------
 
       /** This copy's own view of the plugin: the Remote it may use, the last offer, and whether the view is open. */
-      const local = { remote: null, offer: null, checking: false, checkedAt: 0, viewing: 0 };
+      const local = { remote: null, offer: null, checking: false, checkedAt: 0, askedAt: 0, viewing: 0 };
       const renders = new Set();
 
       const handoff = (() => {
@@ -2781,6 +2784,7 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
       async function check(remote) {
         if (local.checking) return;
         local.checking = true;
+        local.askedAt = now();
         try {
           const bundle = await mine(remote);
           // An unreadable list is asked again the next time the view opens.
@@ -2822,6 +2826,28 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
       /** Ask again when the view is open and the last answer is older than a minute. */
       function maybeCheck() {
         if (local.viewing > 0) lookNow();
+      }
+
+      /** The window is in front again: ask when the last question, answered or not, is an hour old. */
+      function returned() {
+        if (g.document?.hidden === true) return;
+        if (now() - Math.max(local.checkedAt, local.askedAt) < RECHECK_MS) return;
+        lookNow();
+      }
+
+      /** Listen for the window coming back: focus, or the tab shown again. */
+      function listenForReturn() {
+        const doc = g.document;
+        const offs = [];
+        for (const target of [g, doc]) {
+          if (typeof target?.addEventListener !== 'function') continue;
+          const event = target === doc ? 'visibilitychange' : 'focus';
+          target.addEventListener(event, returned);
+          offs.push(() => target.removeEventListener?.(event, returned));
+        }
+        return () => {
+          for (const off of offs.splice(0)) off();
+        };
       }
 
       async function revalidate(remote) {
@@ -3271,9 +3297,10 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
 
       // --- joining ---------------------------------------------------------------------------------
 
-      const api = { opens, marks, markOf, opened, check, update, later, skip, close, shown, readStore, choose, outcomeOf, headline, local, handoff, About, version: VERSION, repo: REPO };
+      const api = { opens, marks, markOf, opened, returned, check, update, later, skip, close, shown, readStore, choose, outcomeOf, headline, local, handoff, About, version: VERSION, repo: REPO };
       if (typeof ctx.effect === 'function') {
         ctx.effect(() => injectMarkStyle(), `${self}: update mark style`);
+        ctx.effect(() => listenForReturn(), `${self}: update check on return`);
         ctx.effect(() => {
           handoff.listeners.add(notify);
           return () => {

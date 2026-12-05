@@ -139,8 +139,17 @@ takes a holdings list you paste. See [Connecting Longbridge](#connecting-longbri
 Longbridge, region, SEC contact e-mail, delivery folder, up/down colours (red-up by default), and which skill groups
 the model sees. Changes wait in an "Unsaved changes" bar until you save. Every key is under [Configuration](#configuration).
 
-The panel's top-right corner shows the version and a GitHub link; when a new version is out, **Update** appears next
-to Finance in the sidebar.
+### Updates
+
+The panel's top-right corner shows the version and a GitHub link. When a new version is out, **Update** appears at
+the end of Finance's sidebar row (a dot on its icon while the sidebar is folded) and a bar across the top of the
+panel offers it: **Update** installs it, closing the panel and opening it again once the new version is in, and puts
+the old version back if the install fails. **Later** hides the offer for a day; **Skip this version** until a newer
+one.
+
+The plugin checks when Harness starts or reloads and when the panel opens; with Harness left open, coming back to its
+window an hour or more after the last check asks again, no reload needed. A version is offered 10 minutes after it is
+published, once npm serves its package. A copy installed from a folder or Git is not offered updates.
 
 ## Workflow catalog
 
