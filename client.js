@@ -5,7 +5,7 @@ window.__ModuleLoader__.load({
     const h = React.createElement;
     const { useEffect, useRef, useState } = React;
 
-    const VERSION = '0.2.1';
+    const VERSION = '0.2.2';
     const NS = 'finance';
     const PANEL_ID = 'finance';
     const ROUTE = '/__dsh_finance';

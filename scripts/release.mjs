@@ -6,7 +6,7 @@
 // to confirm with your passkey.
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: 'inherit' });
 const out = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8' }).trim();
@@ -36,11 +36,22 @@ if (out('git', ['rev-parse', 'HEAD']) !== out('git', ['rev-parse', 'origin/main'
   fail('main and origin/main differ; pull or push first');
 }
 
-run('npm', ['test']);
-
 if (bump) {
-  const message = note ? `DSH Finance %s: ${note}` : 'DSH Finance %s';
-  run('npm', ['version', bump, '-m', message]);
+  run('npm', ['version', bump, '--no-git-tag-version']);
+  const next = pkg().version;
+  const client = readFileSync('client.js', 'utf8');
+  const updated = client.replace(/(const VERSION = ')[^']*(';)/, `$1${next}$2`);
+  if (updated === client && !client.includes(`const VERSION = '${next}';`)) {
+    fail('could not update const VERSION in client.js');
+  }
+  writeFileSync('client.js', updated);
+  run('npm', ['test']);
+  const message = note ? `DSH Finance ${next}: ${note}` : `DSH Finance ${next}`;
+  run('git', ['add', 'package.json', 'client.js']);
+  run('git', ['commit', '-m', message]);
+  run('git', ['tag', `v${next}`]);
+} else {
+  run('npm', ['test']);
 }
 
 const { name, version: v } = pkg();
