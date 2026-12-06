@@ -1,6 +1,6 @@
 {
   "name": "@kadaliao/dsh-finance",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "An open-source take on Claude for Financial Services for DeepSeek Harness: Anthropic's financial-services skills and agents (comps, DCF, LBO, three-statement models, earnings, initiations, pitch books, IC memos, fund admin, KYC) adapted to the Harness, with live A-share, Hong Kong and US data (quotes, K-lines, statements, filings from CNINFO, HKEXnews and SEC EDGAR, sector boards, Stock Connect, China macro) and the user's own Longbridge Securities account, read-only. A Finance panel for the watchlist, the account and bilingual fill-in workflows.",
   "exports": {
