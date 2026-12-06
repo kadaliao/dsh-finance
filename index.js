@@ -77,7 +77,8 @@ export const VERSION = (() => {
 
 export const ROUTE = '/__dsh_finance';
 export const TOOLS = ['finance_search', 'finance_quote', 'finance_history', 'finance_financials', 'finance_company', 'finance_filings', 'finance_document', 'finance_market', 'finance_macro', 'finance_account', 'finance_watchlist'];
-const CREDENTIAL_REF = 'dsh-finance.longbridge';
+// Harness credentials refs must match /^[A-Za-z_][A-Za-z0-9_]*$/ when loaded on startup.
+const CREDENTIAL_REF = 'DSH_FINANCE_LONGBRIDGE';
 const DEFAULT_WATCHLIST = ['000300.SH', 'HSI.HK', '600519.SH', '300750.SZ', '00700.HK', '09988.HK', 'AAPL.US', 'NVDA.US'];
 
 /** The DSH home the cache lives under. */

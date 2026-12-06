@@ -163,7 +163,8 @@ test('the Longbridge credential lives in Harness credentials when mounted, else 
   const credentials = { set: async (k, v) => vault.set(k, v), resolve: async (k) => ({ value: vault.get(k) }), unset: async (k) => vault.delete(k) };
   const svcStore = host.credentialStore({ get: (n) => (n === 'credentials' ? credentials : undefined) }, dir);
   await svcStore.save({ mode: 'oauth', accessToken: 't' });
-  assert.deepEqual(JSON.parse(vault.get('dsh-finance.longbridge')), { mode: 'oauth', accessToken: 't' });
+  assert.deepEqual(JSON.parse(vault.get('DSH_FINANCE_LONGBRIDGE')), { mode: 'oauth', accessToken: 't' });
+  for (const key of vault.keys()) assert.match(key, /^[A-Za-z_][A-Za-z0-9_]*$/);
   assert.deepEqual(await svcStore.load(), { mode: 'oauth', accessToken: 't' });
   await svcStore.save(null);
   assert.equal(vault.size, 0);
