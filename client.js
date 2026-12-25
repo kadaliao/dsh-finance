@@ -1832,13 +1832,13 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
       return h(
         'div',
         { style: { display: 'contents' }, onKeyDown },
-        h('div', { className: 'dfp-back', onClick: onClose }),
+        h('div', { className: 'dfp-back', 'data-window-drag-exclude': true, onClick: onClose }),
         h(
           'div',
           { className: 'dfp-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': titleOf(entry, lang) },
           h(
             'div',
-            { className: 'dfp-dh' },
+            { className: 'dfp-dh', 'data-window-drag': true },
             h(FileMark, { kind: outsOf(entry)[0] }),
             h(
               'div',
@@ -2135,11 +2135,11 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
       return h(
         'div',
         { style: { display: 'contents' } },
-        h('div', { className: 'dfp-back', onClick: onClose }),
+        h('div', { className: 'dfp-back', 'data-window-drag-exclude': true, onClick: onClose }),
         h(
           'div',
           { className: 'dfp-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('helpTitle') },
-          h('div', { className: 'dfp-dh' }, h(FinanceGlyph, { size: 22, active: true }), h('div', { style: { flex: 1, fontWeight: 700, fontSize: 17 } }, t('helpTitle')), h(IconBtn, { name: 'close', title: t('close'), onClick: onClose })),
+          h('div', { className: 'dfp-dh', 'data-window-drag': true }, h(FinanceGlyph, { size: 22, active: true }), h('div', { style: { flex: 1, fontWeight: 700, fontSize: 17 } }, t('helpTitle')), h(IconBtn, { name: 'close', title: t('close'), onClick: onClose })),
           h(
             'div',
             { className: 'dfp-db' },
@@ -2166,6 +2166,20 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
     }
 
     // --- the panel -------------------------------------------------------------------
+
+    /**
+     * The panel with the update bar in a row of its own above it. Harness on macOS has no title bar: the window moves
+     * by the rows marked `data-window-drag`, less the buttons, links and fields in them, and the bar is the top row
+     * while it shows. What can lie over such a row carries `data-window-drag-exclude`. Both marks do nothing in a
+     * browser or on Windows.
+     */
+    const underBar = (Bar, Panel) => (props) =>
+      h(
+        'div',
+        { style: { display: 'flex', flexDirection: 'column', height: '100%', width: '100%', minHeight: 0, minWidth: 0 } },
+        h('div', { 'data-window-drag': true, style: { flex: 'none' } }, h(Bar)),
+        h('div', { style: { flex: '1 1 0%', minHeight: 0, minWidth: 0, position: 'relative' } }, h(Panel, props)),
+      );
 
     function FinancePanel(props) {
       const t = typeof props.t === 'function' ? props.t : fallbackT;
@@ -2279,7 +2293,7 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
         { className: 'dfp', 'data-dsh-finance-panel': '' },
         h(
           'div',
-          { className: 'dfp-head' },
+          { className: 'dfp-head', 'data-window-drag': true },
           h(FinanceGlyph, { size: 20, active: true }),
           h('div', { className: 'dfp-title' }, t('title')),
           About ? h(About, { style: { alignSelf: 'center' } }) : null,
@@ -3412,7 +3426,7 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
         ctx.uiConversation.events.register(resultDefinition);
         ctx.slots.inject('conversation.chat.node', () => ctx.slots.register({ name: 'conversation.chat.node', key: RESULT_KIND, locale: NS }, withT(FinanceResultRow, { openPanel: open })));
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: PANEL_ID, order: 34, label: () => tr('title') }, updates.marks(FinanceGlyph)));
-        ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, locale: NS }, updates.opens(withT(FinancePanel, { openSession }))));
+        ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, locale: NS }, underBar(updates.opens(() => null), withT(FinancePanel, { openSession }))));
 
         if (typeof ctx.inject === 'function') {
           ctx.inject(['commandUi'], (scope) => {
