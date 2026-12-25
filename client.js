@@ -5,7 +5,7 @@ window.__ModuleLoader__.load({
     const h = React.createElement;
     const { useEffect, useRef, useState } = React;
 
-    const VERSION = '0.2.4';
+    const VERSION = '0.2.5';
     const NS = 'finance';
     const PANEL_ID = 'finance';
     const ROUTE = '/__dsh_finance';
@@ -2167,20 +2167,6 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
 
     // --- the panel -------------------------------------------------------------------
 
-    /**
-     * The panel with the update bar in a row of its own above it. Harness on macOS has no title bar: the window moves
-     * by the rows marked `data-window-drag`, less the buttons, links and fields in them, and the bar is the top row
-     * while it shows. What can lie over such a row carries `data-window-drag-exclude`. Both marks do nothing in a
-     * browser or on Windows.
-     */
-    const underBar = (Bar, Panel) => (props) =>
-      h(
-        'div',
-        { style: { display: 'flex', flexDirection: 'column', height: '100%', width: '100%', minHeight: 0, minWidth: 0 } },
-        h('div', { 'data-window-drag': true, style: { flex: 'none' } }, h(Bar)),
-        h('div', { style: { flex: '1 1 0%', minHeight: 0, minWidth: 0, position: 'relative' } }, h(Panel, props)),
-      );
-
     function FinancePanel(props) {
       const t = typeof props.t === 'function' ? props.t : fallbackT;
       const lang = langOf();
@@ -3125,6 +3111,9 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
             role: 'status',
             'aria-live': 'polite',
             'data-kadaliao-update': phase?.step ?? 'offer',
+            // The top row of the view while it shows: Harness on macOS has no title bar and moves the window by such
+            // rows, less the buttons in them. Does nothing in a browser or on Windows.
+            'data-window-drag': true,
             style: {
               display: 'flex',
               alignItems: 'center',
@@ -3426,7 +3415,9 @@ textarea.dfp-input{resize:vertical;min-height:62px;line-height:1.5}
         ctx.uiConversation.events.register(resultDefinition);
         ctx.slots.inject('conversation.chat.node', () => ctx.slots.register({ name: 'conversation.chat.node', key: RESULT_KIND, locale: NS }, withT(FinanceResultRow, { openPanel: open })));
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: PANEL_ID, order: 34, label: () => tr('title') }, updates.marks(FinanceGlyph)));
-        ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, locale: NS }, underBar(updates.opens(() => null), withT(FinancePanel, { openSession }))));
+        // Harness on macOS has no title bar: the window moves by the rows marked `data-window-drag` (the update bar and
+        // the panel's own top row), less the buttons, links and fields in them.
+        ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, locale: NS }, updates.opens(withT(FinancePanel, { openSession }))));
 
         if (typeof ctx.inject === 'function') {
           ctx.inject(['commandUi'], (scope) => {
