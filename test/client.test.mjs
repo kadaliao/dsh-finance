@@ -303,6 +303,33 @@ test('the panel renders its tabs and loading state without a host', () => {
   delete globalThis.fetch;
 });
 
+test('the window can be moved by the top of the panel in every tab, and by an open drawer\'s', async () => {
+  // Harness on macOS drags the window by the rows marked `data-window-drag`, and by nothing else.
+  const rows = (tree) => find(tree, (n) => n.props['data-window-drag']);
+  const p = await openPanel('zh');
+  for (const tab of ['tabMarkets', 'tabAccount', 'tabWorkflows', 'tabSettings']) {
+    button(p.draw(), (n) => n.props.role === 'tab' && textOf(n).includes(tab)).props.onClick();
+    const tree = p.draw();
+    assert.equal(rows(tree).length, 2, tab);
+    assert.equal(rows(tree)[0], tree.children[0], 'the update bar has the first row');
+    assert.equal(find(rows(tree)[0], (n) => n.props['data-kadaliao-update-frame']).length, 1);
+    assert.equal(rows(tree)[1].props.className, 'dfp-head', tab);
+  }
+  const drawer = (tree) => {
+    const [back] = find(tree, (n) => n.props.className === 'dfp-back');
+    assert.equal(back.props['data-window-drag-exclude'], true, 'a click beside the drawer still closes it');
+    assert.equal(rows(tree).length, 3);
+    assert.equal(rows(tree)[2].props.className, 'dfp-dh');
+  };
+  button(p.draw(), (n) => n.props['aria-label'] === 'help' || n.props.title === 'help').props.onClick();
+  drawer(p.draw());
+  button(p.draw(), (n) => n.props['aria-label'] === 'close' || n.props.title === 'close').props.onClick();
+  button(p.draw(), (n) => n.props.role === 'tab' && textOf(n).includes('tabWorkflows')).props.onClick();
+  button(p.draw(), (n) => n.props.title === 'dcf-model').props.onClick();
+  drawer(p.draw());
+  p.hooks.reset();
+});
+
 test('markets: the welcome card, the index strip and the watchlist', async () => {
   const p = await openPanel('zh');
   let tree = p.draw();
